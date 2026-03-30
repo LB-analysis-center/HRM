@@ -1,0 +1,732 @@
+import { useState } from "react";
+import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis, AreaChart, Area } from "recharts";
+import { Users, TrendingUp, TrendingDown, Target, Brain, MessageSquare, BookOpen, ChevronRight, LayoutDashboard, UserCog, Award, DollarSign, BarChart3, HeartHandshake, Sparkles, Settings, Bell, Search, Upload, FileDown, Zap, AlertTriangle, CheckCircle, Clock, ArrowUpRight, ArrowDownRight, Filter } from "lucide-react";
+
+// ===== MOCK DATA =====
+const headcountTrend = [
+  { month: "Oct", total: 312, new: 8, resigned: 3 },
+  { month: "Nov", total: 317, new: 12, resigned: 5 },
+  { month: "Dec", total: 324, new: 10, resigned: 4 },
+  { month: "Jan", total: 328, new: 9, resigned: 6 },
+  { month: "Feb", total: 335, new: 11, resigned: 3 },
+  { month: "Mar", total: 342, new: 10, resigned: 2 },
+];
+
+const deptDistribution = [
+  { name: "Engineering", value: 85, color: "#2563EB" },
+  { name: "Sales", value: 62, color: "#7C3AED" },
+  { name: "Operations", value: 58, color: "#0891B2" },
+  { name: "HR", value: 28, color: "#059669" },
+  { name: "Marketing", value: 35, color: "#D97706" },
+  { name: "Finance", value: 32, color: "#DC2626" },
+  { name: "Support", value: 42, color: "#4F46E5" },
+];
+
+const fteDept = [
+  { dept: "Engineering", actual: 85, optimal: 78, gap: 7 },
+  { dept: "Sales", actual: 62, optimal: 70, gap: -8 },
+  { dept: "Operations", actual: 58, optimal: 55, gap: 3 },
+  { dept: "HR", actual: 28, optimal: 25, gap: 3 },
+  { dept: "Marketing", actual: 35, optimal: 40, gap: -5 },
+  { dept: "Finance", actual: 32, optimal: 30, gap: 2 },
+];
+
+const kpiData = [
+  { id: 1, name: "Revenue Growth", target: 25, actual: 22, weight: 30, status: "on_track" },
+  { id: 2, name: "Customer Satisfaction", target: 90, actual: 87, weight: 20, status: "on_track" },
+  { id: 3, name: "Employee Retention", target: 92, actual: 88, weight: 15, status: "at_risk" },
+  { id: 4, name: "Time-to-Hire", target: 30, actual: 38, weight: 15, status: "behind" },
+  { id: 5, name: "Training Completion", target: 85, actual: 91, weight: 10, status: "achieved" },
+  { id: 6, name: "Cost per Hire", target: 15000, actual: 14200, weight: 10, status: "achieved" },
+];
+
+const compData = [
+  { grade: "C-Suite", min: 250000, mid: 350000, max: 450000, avg: 380000, market: 360000 },
+  { grade: "Director", min: 120000, mid: 180000, max: 240000, avg: 175000, market: 185000 },
+  { grade: "Manager", min: 65000, mid: 90000, max: 115000, avg: 88000, market: 92000 },
+  { grade: "Senior", min: 45000, mid: 60000, max: 75000, avg: 58000, market: 62000 },
+  { grade: "Junior", min: 22000, mid: 30000, max: 38000, avg: 29000, market: 31000 },
+];
+
+const attritionRisk = [
+  { name: "Low Risk", value: 245, color: "#22C55E" },
+  { name: "Medium Risk", value: 68, color: "#F59E0B" },
+  { name: "High Risk", value: 29, color: "#EF4444" },
+];
+
+const engagementRadar = [
+  { subject: "Leadership", score: 78, benchmark: 72 },
+  { subject: "Growth", score: 65, benchmark: 70 },
+  { subject: "Culture", score: 82, benchmark: 75 },
+  { subject: "Comp & Ben", score: 58, benchmark: 65 },
+  { subject: "Work-Life", score: 71, benchmark: 68 },
+  { subject: "Team", score: 85, benchmark: 77 },
+];
+
+const turnoverTrend = [
+  { month: "Oct", voluntary: 2.1, involuntary: 0.5 },
+  { month: "Nov", voluntary: 1.8, involuntary: 0.3 },
+  { month: "Dec", voluntary: 1.5, involuntary: 0.7 },
+  { month: "Jan", voluntary: 2.3, involuntary: 0.4 },
+  { month: "Feb", voluntary: 1.2, involuntary: 0.2 },
+  { month: "Mar", voluntary: 0.8, involuntary: 0.1 },
+];
+
+const promptCategories = [
+  { cat: "Recruitment", count: 12, uses: 234 },
+  { cat: "L&D", count: 8, uses: 156 },
+  { cat: "Comp & Ben", count: 10, uses: 189 },
+  { cat: "Employee Relations", count: 7, uses: 98 },
+  { cat: "Performance", count: 9, uses: 210 },
+  { cat: "Workforce Plan", count: 6, uses: 145 },
+];
+
+const coachingSessions = [
+  { id: 1, employee: "Somchai K.", type: "Performance", date: "28 Mar", status: "follow_up", notes: "Agreed on 3-month improvement plan" },
+  { id: 2, employee: "Ploy S.", type: "Career Dev", date: "25 Mar", status: "completed", notes: "Discussed promotion path to Senior" },
+  { id: 3, employee: "Nat P.", type: "Conflict", date: "22 Mar", status: "in_progress", notes: "Mediation between Nat and team lead" },
+  { id: 4, employee: "Aom W.", type: "Onboarding", date: "20 Mar", status: "completed", notes: "30-day check-in completed" },
+];
+
+// ===== COMPONENTS =====
+const MODULES = [
+  { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { id: "workforce", label: "Workforce", icon: UserCog },
+  { id: "kpi", label: "KPI / OKR", icon: Target },
+  { id: "comp", label: "Compensation", icon: DollarSign },
+  { id: "analytics", label: "Analytics", icon: BarChart3 },
+  { id: "coaching", label: "Coaching", icon: HeartHandshake },
+  { id: "prompts", label: "AI Prompts", icon: Sparkles },
+];
+
+function KpiCard({ title, value, change, changeType, icon: Icon, color }) {
+  const isUp = changeType === "up";
+  return (
+    <div className="bg-white rounded-xl border border-slate-200 p-5 hover:shadow-md transition-shadow">
+      <div className="flex items-start justify-between">
+        <div>
+          <p className="text-sm text-slate-500 mb-1">{title}</p>
+          <p className="text-2xl font-bold text-slate-800">{value}</p>
+          <div className={`flex items-center mt-2 text-sm ${isUp ? "text-emerald-600" : "text-red-500"}`}>
+            {isUp ? <ArrowUpRight size={14}/> : <ArrowDownRight size={14}/>}
+            <span className="ml-1">{change}</span>
+            <span className="text-slate-400 ml-1">vs last month</span>
+          </div>
+        </div>
+        <div className={`p-3 rounded-lg`} style={{ backgroundColor: `${color}15` }}>
+          <Icon size={22} style={{ color }} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function StatusBadge({ status }) {
+  const map = {
+    achieved: { bg: "bg-emerald-100", text: "text-emerald-700", label: "Achieved" },
+    on_track: { bg: "bg-blue-100", text: "text-blue-700", label: "On Track" },
+    at_risk: { bg: "bg-amber-100", text: "text-amber-700", label: "At Risk" },
+    behind: { bg: "bg-red-100", text: "text-red-700", label: "Behind" },
+    completed: { bg: "bg-emerald-100", text: "text-emerald-700", label: "Completed" },
+    in_progress: { bg: "bg-blue-100", text: "text-blue-700", label: "In Progress" },
+    follow_up: { bg: "bg-amber-100", text: "text-amber-700", label: "Follow Up" },
+  };
+  const s = map[status] || map.on_track;
+  return <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${s.bg} ${s.text}`}>{s.label}</span>;
+}
+
+function SectionCard({ title, subtitle, children, action }) {
+  return (
+    <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+      <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 className="font-semibold text-slate-800">{title}</h3>
+          {subtitle && <p className="text-xs text-slate-400 mt-0.5">{subtitle}</p>}
+        </div>
+        {action}
+      </div>
+      <div className="p-5">{children}</div>
+    </div>
+  );
+}
+
+// ===== PAGE MODULES =====
+
+function DashboardPage() {
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-4 gap-4">
+        <KpiCard title="Total Employees" value="342" change="+2.1%" changeType="up" icon={Users} color="#2563EB" />
+        <KpiCard title="Turnover Rate" value="0.9%" change="-0.3%" changeType="up" icon={TrendingDown} color="#22C55E" />
+        <KpiCard title="Avg FTE" value="1.02" change="+0.01" changeType="up" icon={Target} color="#7C3AED" />
+        <KpiCard title="KPI Achievement" value="84%" change="+3%" changeType="up" icon={Award} color="#D97706" />
+      </div>
+
+      <div className="grid grid-cols-2 gap-6">
+        <SectionCard title="Headcount Trend" subtitle="Last 6 months">
+          <ResponsiveContainer width="100%" height={260}>
+            <AreaChart data={headcountTrend}>
+              <defs>
+                <linearGradient id="gradTotal" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#2563EB" stopOpacity={0.15}/>
+                  <stop offset="95%" stopColor="#2563EB" stopOpacity={0}/>
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+              <XAxis dataKey="month" tick={{ fontSize: 12 }} stroke="#94A3B8" />
+              <YAxis tick={{ fontSize: 12 }} stroke="#94A3B8" domain={[300, 360]} />
+              <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid #E2E8F0" }} />
+              <Area type="monotone" dataKey="total" stroke="#2563EB" fill="url(#gradTotal)" strokeWidth={2.5} />
+            </AreaChart>
+          </ResponsiveContainer>
+        </SectionCard>
+
+        <SectionCard title="Department Distribution" subtitle="Current headcount">
+          <ResponsiveContainer width="100%" height={260}>
+            <PieChart>
+              <Pie data={deptDistribution} cx="50%" cy="50%" innerRadius={55} outerRadius={95} paddingAngle={3} dataKey="value" label={({ name, value }) => `${name} (${value})`} style={{ fontSize: 11 }}>
+                {deptDistribution.map((d, i) => <Cell key={i} fill={d.color} />)}
+              </Pie>
+              <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid #E2E8F0" }} />
+            </PieChart>
+          </ResponsiveContainer>
+        </SectionCard>
+      </div>
+
+      <div className="grid grid-cols-3 gap-6">
+        <SectionCard title="Attrition Risk" subtitle="AI Prediction">
+          <ResponsiveContainer width="100%" height={180}>
+            <PieChart>
+              <Pie data={attritionRisk} cx="50%" cy="50%" outerRadius={70} dataKey="value" label={({ name, value }) => `${name}: ${value}`} style={{ fontSize: 11 }}>
+                {attritionRisk.map((d, i) => <Cell key={i} fill={d.color} />)}
+              </Pie>
+              <Tooltip />
+            </PieChart>
+          </ResponsiveContainer>
+        </SectionCard>
+
+        <SectionCard title="Engagement Radar" subtitle="vs Industry Benchmark">
+          <ResponsiveContainer width="100%" height={180}>
+            <RadarChart data={engagementRadar}>
+              <PolarGrid stroke="#E2E8F0" />
+              <PolarAngleAxis dataKey="subject" tick={{ fontSize: 10 }} />
+              <PolarRadiusAxis tick={{ fontSize: 9 }} domain={[0, 100]} />
+              <Radar name="Our Score" dataKey="score" stroke="#2563EB" fill="#2563EB" fillOpacity={0.2} />
+              <Radar name="Benchmark" dataKey="benchmark" stroke="#94A3B8" fill="#94A3B8" fillOpacity={0.1} strokeDasharray="5 5" />
+              <Tooltip />
+            </RadarChart>
+          </ResponsiveContainer>
+        </SectionCard>
+
+        <SectionCard title="Quick Actions">
+          <div className="space-y-2.5">
+            {[
+              { icon: Upload, label: "Upload Employee Data", color: "#2563EB" },
+              { icon: Target, label: "Create New KPI Set", color: "#7C3AED" },
+              { icon: Brain, label: "Run AI Analytics", color: "#059669" },
+              { icon: Sparkles, label: "Open Prompt Library", color: "#D97706" },
+              { icon: FileDown, label: "Export Report (PDF)", color: "#4F46E5" },
+            ].map((a, i) => (
+              <button key={i} className="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 transition text-left text-sm text-slate-700">
+                <a.icon size={16} style={{ color: a.color }} />
+                {a.label}
+                <ChevronRight size={14} className="ml-auto text-slate-300" />
+              </button>
+            ))}
+          </div>
+        </SectionCard>
+      </div>
+    </div>
+  );
+}
+
+function WorkforcePage() {
+  const [scenario, setScenario] = useState("current");
+  const multiplier = scenario === "growth" ? 1.15 : scenario === "reduction" ? 0.9 : 1;
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-4 gap-4">
+        <KpiCard title="Total Headcount" value="342" change="+7" changeType="up" icon={Users} color="#2563EB" />
+        <KpiCard title="Total FTE" value="348.6" change="+4.2" changeType="up" icon={Target} color="#7C3AED" />
+        <KpiCard title="Contractor Ratio" value="8.2%" change="-0.5%" changeType="up" icon={UserCog} color="#059669" />
+        <KpiCard title="Open Positions" value="12" change="+3" changeType="up" icon={Clock} color="#D97706" />
+      </div>
+
+      <div className="grid grid-cols-3 gap-6">
+        <div className="col-span-2">
+          <SectionCard title="FTE: Actual vs AI-Optimized" subtitle="By department" action={
+            <div className="flex gap-2">
+              {["current", "growth", "reduction"].map(s => (
+                <button key={s} onClick={() => setScenario(s)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${scenario === s ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>
+                  {s === "current" ? "Current" : s === "growth" ? "Growth +15%" : "Reduce -10%"}
+                </button>
+              ))}
+            </div>
+          }>
+            <ResponsiveContainer width="100%" height={300}>
+              <BarChart data={fteDept} barGap={4}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+                <XAxis dataKey="dept" tick={{ fontSize: 11 }} stroke="#94A3B8" />
+                <YAxis tick={{ fontSize: 11 }} stroke="#94A3B8" />
+                <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid #E2E8F0" }} />
+                <Legend />
+                <Bar dataKey="actual" name="Actual FTE" fill="#2563EB" radius={[4,4,0,0]} />
+                <Bar dataKey="optimal" name={`Optimal (${scenario})`} fill="#22C55E" radius={[4,4,0,0]}
+                  data={fteDept.map(d => ({ ...d, optimal: Math.round(d.optimal * multiplier) }))} />
+              </BarChart>
+            </ResponsiveContainer>
+          </SectionCard>
+        </div>
+
+        <SectionCard title="AI Recommendations" subtitle="Confidence: 87%">
+          <div className="space-y-3">
+            {[
+              { icon: AlertTriangle, color: "#D97706", text: "Sales understaffed by 8 FTE. Recommend hiring 5 in Q2." },
+              { icon: TrendingDown, color: "#22C55E", text: "Engineering overstaffed by 7 FTE. Consider reallocation." },
+              { icon: Zap, color: "#2563EB", text: "Marketing gap of 5 FTE. Prioritize digital roles." },
+              { icon: CheckCircle, color: "#059669", text: "HR and Finance are within optimal range." },
+            ].map((r, i) => (
+              <div key={i} className="flex gap-3 p-3 rounded-lg bg-slate-50 border border-slate-100">
+                <r.icon size={16} style={{ color: r.color, flexShrink: 0, marginTop: 2 }} />
+                <p className="text-xs text-slate-600 leading-relaxed">{r.text}</p>
+              </div>
+            ))}
+          </div>
+        </SectionCard>
+      </div>
+    </div>
+  );
+}
+
+function KpiPage() {
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-4 gap-4">
+        <KpiCard title="Active KPI Sets" value="24" change="+4" changeType="up" icon={Target} color="#7C3AED" />
+        <KpiCard title="Avg Achievement" value="84%" change="+3%" changeType="up" icon={Award} color="#22C55E" />
+        <KpiCard title="At Risk KPIs" value="3" change="-1" changeType="up" icon={AlertTriangle} color="#D97706" />
+        <KpiCard title="Alignment Score" value="78%" change="+5%" changeType="up" icon={Zap} color="#2563EB" />
+      </div>
+
+      <SectionCard title="Company KPI Dashboard" subtitle="Q1 2026" action={
+        <button className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-medium hover:bg-blue-700 transition flex items-center gap-1.5">
+          <Sparkles size={13}/> AI Generate KPI
+        </button>
+      }>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-slate-200">
+                <th className="text-left py-3 px-3 font-semibold text-slate-600">KPI</th>
+                <th className="text-center py-3 px-3 font-semibold text-slate-600">Weight</th>
+                <th className="text-center py-3 px-3 font-semibold text-slate-600">Target</th>
+                <th className="text-center py-3 px-3 font-semibold text-slate-600">Actual</th>
+                <th className="text-center py-3 px-3 font-semibold text-slate-600">Progress</th>
+                <th className="text-center py-3 px-3 font-semibold text-slate-600">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {kpiData.map((k, i) => {
+                const pct = Math.min(100, Math.round((k.actual / k.target) * 100));
+                const barColor = k.status === "achieved" ? "#22C55E" : k.status === "on_track" ? "#2563EB" : k.status === "at_risk" ? "#F59E0B" : "#EF4444";
+                return (
+                  <tr key={k.id} className={`border-b border-slate-100 ${i % 2 === 0 ? "bg-white" : "bg-slate-50/50"}`}>
+                    <td className="py-3 px-3 font-medium text-slate-700">{k.name}</td>
+                    <td className="py-3 px-3 text-center text-slate-500">{k.weight}%</td>
+                    <td className="py-3 px-3 text-center text-slate-500">{k.target.toLocaleString()}</td>
+                    <td className="py-3 px-3 text-center font-medium text-slate-700">{k.actual.toLocaleString()}</td>
+                    <td className="py-3 px-3">
+                      <div className="flex items-center gap-2">
+                        <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+                          <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, backgroundColor: barColor }} />
+                        </div>
+                        <span className="text-xs text-slate-500 w-10 text-right">{pct}%</span>
+                      </div>
+                    </td>
+                    <td className="py-3 px-3 text-center"><StatusBadge status={k.status} /></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </SectionCard>
+
+      <SectionCard title="OKR Cascade View" subtitle="Company > Department > Team > Individual">
+        <div className="flex items-center gap-2 text-sm text-slate-500 mb-4">
+          <span className="px-3 py-1.5 bg-blue-600 text-white rounded-lg font-medium">Company</span>
+          <ChevronRight size={14} />
+          <span className="px-3 py-1.5 bg-slate-100 rounded-lg">Engineering</span>
+          <ChevronRight size={14} />
+          <span className="px-3 py-1.5 bg-slate-100 rounded-lg">Backend Team</span>
+          <ChevronRight size={14} />
+          <span className="px-3 py-1.5 bg-slate-100 rounded-lg">Individual</span>
+        </div>
+        <div className="grid grid-cols-4 gap-3">
+          {["Revenue +25%", "NPS > 90", "Retention > 92%", "Ship v2.0"].map((obj, i) => (
+            <div key={i} className="p-4 rounded-lg border border-blue-200 bg-blue-50">
+              <p className="text-xs text-blue-500 font-medium mb-1">Objective {i+1}</p>
+              <p className="text-sm font-semibold text-blue-800">{obj}</p>
+              <div className="mt-2 h-1.5 bg-blue-200 rounded-full">
+                <div className="h-full bg-blue-600 rounded-full" style={{ width: `${60 + i * 10}%` }}/>
+              </div>
+            </div>
+          ))}
+        </div>
+      </SectionCard>
+    </div>
+  );
+}
+
+function CompPage() {
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-4 gap-4">
+        <KpiCard title="Avg Compa-Ratio" value="0.96" change="+0.02" changeType="up" icon={DollarSign} color="#2563EB" />
+        <KpiCard title="Payroll / month" value="12.4M" change="+3.2%" changeType="up" icon={TrendingUp} color="#7C3AED" />
+        <KpiCard title="Gender Pay Gap" value="4.2%" change="-0.8%" changeType="up" icon={Users} color="#22C55E" />
+        <KpiCard title="Below Market" value="18%" change="-3%" changeType="up" icon={AlertTriangle} color="#D97706" />
+      </div>
+
+      <SectionCard title="Salary Band vs Market Rate" subtitle="By job grade (THB/month)">
+        <ResponsiveContainer width="100%" height={320}>
+          <BarChart data={compData} barGap={2}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+            <XAxis dataKey="grade" tick={{ fontSize: 11 }} stroke="#94A3B8" />
+            <YAxis tick={{ fontSize: 11 }} stroke="#94A3B8" tickFormatter={v => `${(v/1000).toFixed(0)}k`} />
+            <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid #E2E8F0" }} formatter={v => `${v.toLocaleString()} THB`} />
+            <Legend />
+            <Bar dataKey="min" name="Band Min" fill="#BFDBFE" radius={[2,2,0,0]} />
+            <Bar dataKey="avg" name="Our Avg" fill="#2563EB" radius={[2,2,0,0]} />
+            <Bar dataKey="max" name="Band Max" fill="#93C5FD" radius={[2,2,0,0]} />
+            <Bar dataKey="market" name="Market Mid" fill="#F59E0B" radius={[2,2,0,0]} />
+          </BarChart>
+        </ResponsiveContainer>
+      </SectionCard>
+
+      <SectionCard title="Compensation Simulator" subtitle="Adjust to see budget impact">
+        <div className="grid grid-cols-3 gap-6">
+          <div className="space-y-4">
+            <p className="text-sm font-medium text-slate-700">Adjustment Scenarios</p>
+            {[
+              { label: "Across-the-board +5%", impact: "+620K/month", color: "blue" },
+              { label: "Market correction only", impact: "+285K/month", color: "emerald" },
+              { label: "Performance-based (top 20%)", impact: "+180K/month", color: "purple" },
+            ].map((s, i) => (
+              <div key={i} className={`p-3 rounded-lg border-2 ${i===0 ? "border-blue-300 bg-blue-50" : "border-slate-200"} cursor-pointer`}>
+                <p className="text-sm font-medium text-slate-700">{s.label}</p>
+                <p className={`text-xs mt-1 text-${s.color}-600 font-medium`}>{s.impact}</p>
+              </div>
+            ))}
+          </div>
+          <div className="col-span-2 bg-slate-50 rounded-lg p-4">
+            <p className="text-sm font-medium text-slate-700 mb-3">Budget Impact Summary</p>
+            <div className="grid grid-cols-2 gap-4">
+              {[
+                { label: "Current Monthly Payroll", value: "12,400,000 THB" },
+                { label: "After Adjustment", value: "13,020,000 THB" },
+                { label: "Annual Impact", value: "+7,440,000 THB" },
+                { label: "% Budget Increase", value: "+5.0%" },
+              ].map((item, i) => (
+                <div key={i} className="bg-white p-3 rounded-lg border border-slate-200">
+                  <p className="text-xs text-slate-500">{item.label}</p>
+                  <p className="text-lg font-bold text-slate-800 mt-1">{item.value}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </SectionCard>
+    </div>
+  );
+}
+
+function AnalyticsPage() {
+  const [query, setQuery] = useState("");
+  return (
+    <div className="space-y-6">
+      <SectionCard title="Natural Language Query" subtitle="Ask anything about your HR data in Thai or English">
+        <div className="flex gap-3 mb-4">
+          <div className="flex-1 relative">
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input value={query} onChange={e => setQuery(e.target.value)} placeholder="e.g. แผนก IT มี Turnover Rate เท่าไหร่ใน 6 เดือนที่ผ่านมา?"
+              className="w-full pl-10 pr-4 py-3 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+          </div>
+          <button className="px-5 py-3 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition flex items-center gap-2">
+            <Brain size={16}/> Ask AI
+          </button>
+        </div>
+        <div className="bg-slate-50 rounded-lg p-4 border border-slate-200">
+          <div className="flex gap-2 mb-2">
+            <Sparkles size={14} className="text-blue-600 mt-0.5" />
+            <p className="text-sm font-medium text-slate-700">AI Answer</p>
+          </div>
+          <p className="text-sm text-slate-600 leading-relaxed">
+            Engineering department turnover rate over the last 6 months averages 1.8% monthly (voluntary: 1.4%, involuntary: 0.4%).
+            This is below company average of 2.1%. Highest month was January at 2.3% — correlated with post-bonus period.
+          </p>
+        </div>
+      </SectionCard>
+
+      <div className="grid grid-cols-2 gap-6">
+        <SectionCard title="Turnover Trend" subtitle="Voluntary vs Involuntary (%)">
+          <ResponsiveContainer width="100%" height={240}>
+            <AreaChart data={turnoverTrend}>
+              <defs>
+                <linearGradient id="gVol" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#EF4444" stopOpacity={0.15}/>
+                  <stop offset="95%" stopColor="#EF4444" stopOpacity={0}/>
+                </linearGradient>
+                <linearGradient id="gInv" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#F59E0B" stopOpacity={0.15}/>
+                  <stop offset="95%" stopColor="#F59E0B" stopOpacity={0}/>
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+              <XAxis dataKey="month" tick={{ fontSize: 11 }} stroke="#94A3B8" />
+              <YAxis tick={{ fontSize: 11 }} stroke="#94A3B8" />
+              <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid #E2E8F0" }} />
+              <Legend />
+              <Area type="monotone" dataKey="voluntary" name="Voluntary" stroke="#EF4444" fill="url(#gVol)" strokeWidth={2} />
+              <Area type="monotone" dataKey="involuntary" name="Involuntary" stroke="#F59E0B" fill="url(#gInv)" strokeWidth={2} />
+            </AreaChart>
+          </ResponsiveContainer>
+        </SectionCard>
+
+        <SectionCard title="Engagement Radar" subtitle="Company vs Industry Benchmark">
+          <ResponsiveContainer width="100%" height={240}>
+            <RadarChart data={engagementRadar}>
+              <PolarGrid stroke="#E2E8F0" />
+              <PolarAngleAxis dataKey="subject" tick={{ fontSize: 11 }} />
+              <PolarRadiusAxis tick={{ fontSize: 9 }} domain={[0, 100]} />
+              <Radar name="Our Score" dataKey="score" stroke="#2563EB" fill="#2563EB" fillOpacity={0.2} strokeWidth={2} />
+              <Radar name="Benchmark" dataKey="benchmark" stroke="#94A3B8" fill="transparent" strokeDasharray="5 5" />
+              <Legend />
+              <Tooltip />
+            </RadarChart>
+          </ResponsiveContainer>
+        </SectionCard>
+      </div>
+
+      <SectionCard title="Flight Risk Heatmap" subtitle="AI-predicted attrition risk by department">
+        <div className="grid grid-cols-7 gap-2">
+          {deptDistribution.map((dept, i) => {
+            const risk = [22, 35, 15, 8, 28, 12, 18][i];
+            const bg = risk > 30 ? "bg-red-100 border-red-200" : risk > 20 ? "bg-amber-100 border-amber-200" : "bg-emerald-100 border-emerald-200";
+            const text = risk > 30 ? "text-red-700" : risk > 20 ? "text-amber-700" : "text-emerald-700";
+            return (
+              <div key={i} className={`p-3 rounded-lg border ${bg} text-center`}>
+                <p className="text-xs text-slate-600 mb-1">{dept.name}</p>
+                <p className={`text-lg font-bold ${text}`}>{risk}%</p>
+                <p className="text-xs text-slate-500">risk score</p>
+              </div>
+            );
+          })}
+        </div>
+      </SectionCard>
+    </div>
+  );
+}
+
+function CoachingPage() {
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-4 gap-4">
+        <KpiCard title="Total Sessions" value="47" change="+8" changeType="up" icon={HeartHandshake} color="#7C3AED" />
+        <KpiCard title="Pending Follow-up" value="6" change="-2" changeType="up" icon={Clock} color="#D97706" />
+        <KpiCard title="Conflicts Resolved" value="12" change="+3" changeType="up" icon={CheckCircle} color="#22C55E" />
+        <KpiCard title="Avg Session Rating" value="4.6/5" change="+0.2" changeType="up" icon={Award} color="#2563EB" />
+      </div>
+
+      <SectionCard title="Recent Coaching Sessions" action={
+        <button className="px-3 py-1.5 bg-purple-600 text-white rounded-lg text-xs font-medium hover:bg-purple-700 transition flex items-center gap-1.5">
+          <MessageSquare size={13}/> New Session
+        </button>
+      }>
+        <div className="space-y-3">
+          {coachingSessions.map(s => (
+            <div key={s.id} className="flex items-center gap-4 p-4 rounded-lg border border-slate-200 hover:bg-slate-50 transition cursor-pointer">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold text-sm">
+                {s.employee.charAt(0)}
+              </div>
+              <div className="flex-1">
+                <div className="flex items-center gap-2">
+                  <p className="font-medium text-slate-800 text-sm">{s.employee}</p>
+                  <span className="px-2 py-0.5 rounded bg-slate-100 text-xs text-slate-500">{s.type}</span>
+                </div>
+                <p className="text-xs text-slate-500 mt-0.5">{s.notes}</p>
+              </div>
+              <span className="text-xs text-slate-400">{s.date}</span>
+              <StatusBadge status={s.status} />
+            </div>
+          ))}
+        </div>
+      </SectionCard>
+
+      <SectionCard title="AI Coaching Assistant" subtitle="Get coaching guidance powered by AI">
+        <div className="bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg p-5 border border-purple-200">
+          <div className="flex gap-4">
+            <Brain size={24} className="text-purple-600 flex-shrink-0" />
+            <div>
+              <p className="font-medium text-slate-800">Describe the coaching situation</p>
+              <p className="text-sm text-slate-500 mt-1">AI will suggest coaching approach, conversation framework, and follow-up plan</p>
+              <div className="mt-3 flex gap-2">
+                {["Performance Issue", "Career Development", "Conflict Mediation", "Difficult Conversation"].map((t, i) => (
+                  <button key={i} className="px-3 py-1.5 bg-white rounded-lg border border-purple-200 text-xs text-purple-700 hover:bg-purple-50 transition">{t}</button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </SectionCard>
+    </div>
+  );
+}
+
+function PromptsPage() {
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-4 gap-4">
+        <KpiCard title="Total Prompts" value="52" change="+6" changeType="up" icon={BookOpen} color="#7C3AED" />
+        <KpiCard title="Executions / month" value="1,032" change="+18%" changeType="up" icon={Zap} color="#2563EB" />
+        <KpiCard title="Custom Prompts" value="15" change="+4" changeType="up" icon={Sparkles} color="#D97706" />
+        <KpiCard title="Team Shared" value="23" change="+7" changeType="up" icon={Users} color="#22C55E" />
+      </div>
+
+      <SectionCard title="Prompt Library by Category" action={
+        <button className="px-3 py-1.5 bg-amber-500 text-white rounded-lg text-xs font-medium hover:bg-amber-600 transition flex items-center gap-1.5">
+          <Sparkles size={13}/> Create Custom Prompt
+        </button>
+      }>
+        <div className="grid grid-cols-3 gap-3">
+          {promptCategories.map((c, i) => (
+            <div key={i} className="p-4 rounded-lg border border-slate-200 hover:border-blue-300 hover:bg-blue-50/30 transition cursor-pointer">
+              <div className="flex items-center justify-between mb-2">
+                <p className="font-medium text-slate-800 text-sm">{c.cat}</p>
+                <span className="text-xs text-slate-400">{c.count} prompts</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="flex-1 h-1.5 bg-slate-100 rounded-full">
+                  <div className="h-full bg-blue-500 rounded-full" style={{ width: `${(c.uses / 234) * 100}%` }}/>
+                </div>
+                <span className="text-xs text-slate-500">{c.uses} uses</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </SectionCard>
+
+      <SectionCard title="AI Model Selection" subtitle="Execute prompts with your preferred AI">
+        <div className="grid grid-cols-4 gap-4">
+          {[
+            { name: "ChatGPT", desc: "GPT-4o", color: "#10A37F", tag: "General" },
+            { name: "Claude", desc: "Opus 4", color: "#D97706", tag: "Analysis" },
+            { name: "Gemini", desc: "2.5 Pro", color: "#4285F4", tag: "Data" },
+            { name: "NotebookLM", desc: "Google", color: "#EA4335", tag: "Research" },
+          ].map((m, i) => (
+            <div key={i} className={`p-4 rounded-xl border-2 ${i===1 ? "border-amber-300 bg-amber-50" : "border-slate-200"} cursor-pointer hover:shadow-md transition`}>
+              <div className="flex items-center justify-between mb-2">
+                <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ backgroundColor: `${m.color}20` }}>
+                  <Brain size={16} style={{ color: m.color }} />
+                </div>
+                {i===1 && <span className="px-2 py-0.5 bg-amber-200 text-amber-800 rounded text-xs font-medium">Active</span>}
+              </div>
+              <p className="font-semibold text-slate-800 text-sm">{m.name}</p>
+              <p className="text-xs text-slate-500">{m.desc}</p>
+              <span className="mt-2 inline-block px-2 py-0.5 rounded bg-slate-100 text-xs text-slate-500">Best for: {m.tag}</span>
+            </div>
+          ))}
+        </div>
+      </SectionCard>
+    </div>
+  );
+}
+
+// ===== MAIN APP =====
+export default function App() {
+  const [activeModule, setActiveModule] = useState("dashboard");
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  const pages = {
+    dashboard: <DashboardPage />,
+    workforce: <WorkforcePage />,
+    kpi: <KpiPage />,
+    comp: <CompPage />,
+    analytics: <AnalyticsPage />,
+    coaching: <CoachingPage />,
+    prompts: <PromptsPage />,
+  };
+
+  return (
+    <div className="flex h-screen bg-slate-100 overflow-hidden" style={{ fontFamily: "'Inter', system-ui, sans-serif" }}>
+      {/* Sidebar */}
+      <div className={`${sidebarCollapsed ? "w-16" : "w-56"} bg-slate-900 flex flex-col transition-all duration-300 flex-shrink-0`}>
+        <div className="p-4 border-b border-slate-800">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center flex-shrink-0">
+              <Brain size={18} className="text-white" />
+            </div>
+            {!sidebarCollapsed && (
+              <div>
+                <p className="text-white font-bold text-sm leading-tight">AI-HRBP</p>
+                <p className="text-slate-500 text-xs">Platform v1.0</p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <nav className="flex-1 p-2 space-y-1 mt-2">
+          {MODULES.map(m => {
+            const active = activeModule === m.id;
+            return (
+              <button key={m.id} onClick={() => setActiveModule(m.id)}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition ${active ? "bg-blue-600 text-white" : "text-slate-400 hover:text-white hover:bg-slate-800"}`}>
+                <m.icon size={18} />
+                {!sidebarCollapsed && <span>{m.label}</span>}
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="p-2 border-t border-slate-800">
+          <button onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-400 hover:text-white hover:bg-slate-800 transition">
+            <Settings size={18} />
+            {!sidebarCollapsed && <span>Settings</span>}
+          </button>
+        </div>
+      </div>
+
+      {/* Main */}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {/* Topbar */}
+        <div className="h-14 bg-white border-b border-slate-200 flex items-center justify-between px-6 flex-shrink-0">
+          <div>
+            <h1 className="text-lg font-bold text-slate-800">
+              {MODULES.find(m => m.id === activeModule)?.label || "Dashboard"}
+            </h1>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="relative">
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input placeholder="Search..." className="pl-9 pr-3 py-2 text-sm rounded-lg border border-slate-200 w-48 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:w-64 transition-all" />
+            </div>
+            <button className="relative p-2 rounded-lg hover:bg-slate-100 transition">
+              <Bell size={18} className="text-slate-500" />
+              <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+            </button>
+            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center text-white font-bold text-xs">
+              P
+            </div>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="flex-1 overflow-y-auto p-6">
+          {pages[activeModule]}
+        </div>
+      </div>
+    </div>
+  );
+}
